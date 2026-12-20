@@ -227,5 +227,8 @@
   },
   "5.4.0": {
     "en": "Improved connection recovery, IP address discovery, and diagnostics "
+  },
+  "5.4.1": {
+    "en": "Fixed the “Is connected” flow condition when the vehicle is charging or has finished charging"
   }
 }
