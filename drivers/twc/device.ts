@@ -59,6 +59,8 @@ export class TWCDevice extends Homey.Device {
 
   private api!: TWC | null;
   private pollIntervals: NodeJS.Timeout[] = [];
+  private polling = false;
+  private pollRequested = false;
   private _charging_status_changed!: Homey.FlowCardTriggerDevice | null;
 
   // Debug state tracking
@@ -140,11 +142,13 @@ export class TWCDevice extends Homey.Device {
     ]);
 
     this._charging_status_changed = this.homey.flow.getDeviceTriggerCard(Flow.CHARGER_STATUS_CHANGED);
+    await this.reconcileDiscoveryAddress();
     const verified = await this.verifyDeviceIdentity();
     if (verified) {
       this.log(`${Log.INIT_SUCCESS}${settings.firmware_version || 'unknown'}`);
     } else {
-      this.error(Log.INIT_FAIL_SERIAL);
+      const detail = this.api?.getLastError();
+      this.error(detail ? `${Log.INIT_FAIL_DETAIL}${detail}` : Log.INIT_FAIL_SERIAL);
     }
   }
 
@@ -159,7 +163,7 @@ export class TWCDevice extends Homey.Device {
   private async verifyDeviceIdentity(ver?: TWCVersion | null): Promise<boolean> {
     if (!this.api) return false;
     try {
-      const version = ver || await this.api.getVersion();
+      const version = ver === undefined ? await this.api.getVersion() : ver;
       if (!version) return false;
 
       const discoveredSerial = version.getSerialNumber();
@@ -279,6 +283,24 @@ export class TWCDevice extends Homey.Device {
 
   private discoveryCache: Map<string, number> = new Map();
 
+  private async reconcileDiscoveryAddress(): Promise<void> {
+    this.log(Log.IP_RECONCILE);
+    try {
+      const discoveryResults = this.driver.getDiscoveryStrategy().getDiscoveryResults();
+      const results = Array.isArray(discoveryResults)
+        ? discoveryResults
+        : Object.values(discoveryResults);
+
+      for (const discoveryResult of results as any[]) {
+        const discoveredIp = discoveryResult.address;
+        if (!discoveredIp || discoveredIp === this.api?.address) continue;
+        await this.verifyAndUpdateIp(discoveredIp);
+      }
+    } catch (err: any) {
+      this.error(`${Log.IP_RECONCILE_FAILED}${err.message}`, err);
+    }
+  }
+
   onDiscoveryResult(discoveryResult: Homey.DiscoveryResult): boolean {
     const result = discoveryResult as any;
     const discoveredIp = result.address;
@@ -326,6 +348,7 @@ export class TWCDevice extends Homey.Device {
 
       if (discoveredSerial && storedSerial && discoveredSerial === storedSerial) {
         this.log(`${Log.IDENTITY_VERIFIED}${discoveredSerial}). Updating IP to ${newIp}.`);
+        this.log(Log.IP_RECONCILED);
 
         // Update API and Store
         this.api = new TWC(newIp);
@@ -414,23 +437,34 @@ export class TWCDevice extends Homey.Device {
   }
 
   async getChargerState() {
-    if (this.api === null) return;
+    const api = this.api;
+    if (!api) return;
+    if (this.polling) {
+      this.pollRequested = true;
+      return;
+    }
 
+    this.polling = true;
+    this.pollRequested = false;
     this.totalPollCount++;
     let success = false;
+    let identityVerified = false;
     let errorMsg = 'Unknown error';
     const settingsUpdates: Record<string, any> = {};
 
     try {
       // --- Version Info ---
       try {
-        const ver = await this.api.getVersion();
+        const ver = await api.getVersion();
+        if (this.api !== api) return;
         // Verify identity before fetching sensitive data
         if (!(await this.verifyDeviceIdentity(ver))) {
-          errorMsg = Log.IDENTITY_FAILED;
+          errorMsg = ver
+            ? Log.IDENTITY_FAILED
+            : (api.getLastError() || Log.IDENTITY_FAILED);
           this.error(errorMsg);
-          // Don't return — let the poll cycle finish so next poll is always scheduled
         } else if (ver) {
+          identityVerified = true;
           success = true;
           Object.assign(settingsUpdates, {
             firmware_version: ver.getFirmwareVersion(),
@@ -445,64 +479,69 @@ export class TWCDevice extends Homey.Device {
         this.error(Log.ERR_SET_VERSION, e);
       }
 
-      // --- Wifi Status ---
-      try {
-        const wifi = await this.api.getWifiStatus();
-        if (wifi) {
-          success = true;
-          Object.assign(settingsUpdates, {
-            wifi_ssid: this.decodeSsid(wifi.getWifiSsid()),
-            wifi_signal_strength: `${wifi.getWifiSignalStrength()}${Unit.PERCENT}`,
-            wifi_rssi: `${wifi.getWifiRssi()}${Unit.DECIBEL}`,
-            wifi_snr: `${wifi.getWifiSnr()}${Unit.DECIBEL}`,
-            wifi_connected: wifi.getWifiConnected() ? BooleanState.YES : BooleanState.NO,
-            wifi_infra_ip: wifi.getWifiInfraIp(),
-            internet: wifi.getInternet() ? BooleanState.YES : BooleanState.NO,
-            wifi_mac: wifi.getWifiMac(),
-          });
+      if (this.api !== api) return;
+      if (identityVerified) {
+        // --- Wifi Status ---
+        try {
+          const wifi = await api.getWifiStatus();
+          if (this.api !== api) return;
+          if (wifi) {
+            success = true;
+            Object.assign(settingsUpdates, {
+              wifi_ssid: this.decodeSsid(wifi.getWifiSsid()),
+              wifi_signal_strength: `${wifi.getWifiSignalStrength()}${Unit.PERCENT}`,
+              wifi_rssi: `${wifi.getWifiRssi()}${Unit.DECIBEL}`,
+              wifi_snr: `${wifi.getWifiSnr()}${Unit.DECIBEL}`,
+              wifi_connected: wifi.getWifiConnected() ? BooleanState.YES : BooleanState.NO,
+              wifi_infra_ip: wifi.getWifiInfraIp(),
+              internet: wifi.getInternet() ? BooleanState.YES : BooleanState.NO,
+              wifi_mac: wifi.getWifiMac(),
+            });
 
-          await this.setCapabilityValue(Capability.MEASURE_SIGNAL_STRENGTH, parseInt(wifi.getWifiRssi(), 10) || -100).catch(this.error);
-          await this.setCapabilityValue(Capability.MEASURE_SNR, parseInt(wifi.getWifiSnr(), 10) || 0).catch(this.error);
-        }
-      } catch (e: any) {
-        errorMsg = e.message || Log.ERR_WIFI;
-        this.error(Log.ERR_SET_WIFI, e);
-      }
-
-      // --- Lifetime Stats ---
-      try {
-        const life = await this.api.getLifetime();
-        if (life) {
-          success = true;
-          const energyWh = life.getEnergyWh();
-          const totalKwh = energyWh / 1000;
-          Object.assign(settingsUpdates, {
-            contactor_cycles: life.getContactorCycles(),
-            contactor_cycles_loaded: life.getContactorCyclesLoaded(),
-            alert_count: life.getAlertCount(),
-            thermal_foldbacks: life.getThermalFoldbacks(),
-            avg_startup_temp: life.getAvgStartupTemp(),
-            charge_starts: life.getChargeStarts(),
-            enrgy_wh: this.humanizeEnergy(energyWh),
-            connector_cycles: life.getConnectorCycles(),
-            lifetime_uptime_s: this.humanizeDuration(life.getUptimeS()),
-            charging_time_s: this.humanizeDuration(life.getChargingTimeS()),
-          });
-          await this.setCapabilityValue(Capability.METER_POWER_TOTAL, totalKwh).catch(this.error);
-          if (this.hasCapability(Capability.METER_POWER)) {
-            await this.setCapabilityValue(Capability.METER_POWER, totalKwh).catch(this.error);
+            await this.setCapabilityValue(Capability.MEASURE_SIGNAL_STRENGTH, parseInt(wifi.getWifiRssi(), 10) || -100).catch(this.error);
+            await this.setCapabilityValue(Capability.MEASURE_SNR, parseInt(wifi.getWifiSnr(), 10) || 0).catch(this.error);
           }
+        } catch (e: any) {
+          errorMsg = e.message || Log.ERR_WIFI;
+          this.error(Log.ERR_SET_WIFI, e);
         }
-      } catch (e: any) {
-        errorMsg = e.message || Log.ERR_LIFETIME;
-        this.error(Log.ERR_SET_LIFETIME, e);
-      }
 
-      // --- Vitals (Capabilities) ---
-      try {
-        const vit = await this.api.getVitals();
-        if (vit) {
-          success = true;
+        // --- Lifetime Stats ---
+        try {
+          const life = await api.getLifetime();
+          if (this.api !== api) return;
+          if (life) {
+            success = true;
+            const energyWh = life.getEnergyWh();
+            const totalKwh = energyWh / 1000;
+            Object.assign(settingsUpdates, {
+              contactor_cycles: life.getContactorCycles(),
+              contactor_cycles_loaded: life.getContactorCyclesLoaded(),
+              alert_count: life.getAlertCount(),
+              thermal_foldbacks: life.getThermalFoldbacks(),
+              avg_startup_temp: life.getAvgStartupTemp(),
+              charge_starts: life.getChargeStarts(),
+              enrgy_wh: this.humanizeEnergy(energyWh),
+              connector_cycles: life.getConnectorCycles(),
+              lifetime_uptime_s: this.humanizeDuration(life.getUptimeS()),
+              charging_time_s: this.humanizeDuration(life.getChargingTimeS()),
+            });
+            await this.setCapabilityValue(Capability.METER_POWER_TOTAL, totalKwh).catch(this.error);
+            if (this.hasCapability(Capability.METER_POWER)) {
+              await this.setCapabilityValue(Capability.METER_POWER, totalKwh).catch(this.error);
+            }
+          }
+        } catch (e: any) {
+          errorMsg = e.message || Log.ERR_LIFETIME;
+          this.error(Log.ERR_SET_LIFETIME, e);
+        }
+
+        // --- Vitals (Capabilities) ---
+        try {
+          const vit = await api.getVitals();
+          if (this.api !== api) return;
+          if (vit) {
+            success = true;
           // 1. Update Standard Capabilities via Mapping
           for (const m of MAPPINGS) {
             try {
@@ -549,12 +588,14 @@ export class TWCDevice extends Homey.Device {
             evse_not_ready_reasons: this.arrayToString(vit.getEvseNotReadyReasons() as any),
           });
 
+          }
+        } catch (e: any) {
+          errorMsg = e.message || Log.ERR_VITALS;
+          this.error(Log.ERR_VITALS, e);
         }
-      } catch (e: any) {
-        errorMsg = e.message || Log.ERR_VITALS;
-        this.error(Log.ERR_VITALS, e);
       }
 
+      if (this.api !== api) return;
       // --- Update debug tracking ---
       const now = new Date().toISOString();
       if (success) {
@@ -577,7 +618,7 @@ export class TWCDevice extends Homey.Device {
         [Debug.LAST_ERROR]: this.lastError,
         [Debug.POLL_COUNT]: this.totalPollCount.toString(),
         [Debug.FAILURE_COUNT]: this.totalFailureCount.toString(),
-        [Debug.IP_ADDRESS]: this.api?.address || 'Unknown',
+        [Debug.IP_ADDRESS]: api.address || 'Unknown',
         [Debug.POWER_SOURCE]: this.powerCalculationSource,
       });
 
@@ -601,6 +642,7 @@ export class TWCDevice extends Homey.Device {
         }
       }
 
+      if (this.api !== api) return;
       // --- Availability handling ---
       if (success) {
         await this.setAvailable().catch(this.error);
@@ -613,13 +655,16 @@ export class TWCDevice extends Homey.Device {
       // Catch-all for any unexpected errors — ensures polling never dies
       this.error(Log.UNEXPECTED_ERROR, e);
     } finally {
-      // --- Schedule next poll (ALWAYS runs, even after errors) ---
-      const settings = this.getSettings();
-      const interval = settings.polling_interval || 60;
+      this.polling = false;
       this.cleanupPolling();
-      this.pollIntervals.push(setTimeout(() => {
-        this.getChargerState();
-      }, interval * 1000));
+      if (this.api) {
+        const settings = this.getSettings();
+        const interval = settings.polling_interval || 60;
+        const delay = this.pollRequested || this.api !== api ? 0 : interval * 1000;
+        this.pollIntervals.push(setTimeout(() => {
+          this.getChargerState();
+        }, delay));
+      }
     }
   }
 }
