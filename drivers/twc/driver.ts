@@ -3,7 +3,7 @@ import PairSession from 'homey/lib/PairSession';
 
 import { TWC } from '../../lib/twc';
 import {
-  Flow, Pairing, Translation, Discovery, Capability, DriverLog, ErrorMsg,
+  Flow, Pairing, Translation, Discovery, Capability, ChargeStatus, DriverLog, ErrorMsg,
 } from '../../lib/constants';
 
 export class TWCDriver extends Homey.Driver {
@@ -30,8 +30,20 @@ export class TWCDriver extends Homey.Driver {
 
     const connectedCondition = this.homey.flow.getConditionCard(Flow.IS_CONNECTED);
     connectedCondition.registerRunListener(async (args) => {
+      if (!args.device.getAvailable()) {
+        throw new Error(ErrorMsg.CONNECTION_STATUS_UNAVAILABLE);
+      }
       const status = args.device.getCapabilityValue(Capability.ALARM_TWC_STATE_EVSE);
-      return status === 'Connected';
+      switch (status) {
+        case ChargeStatus.CONNECTED:
+        case ChargeStatus.CHARGING:
+        case ChargeStatus.FINISHED:
+          return true;
+        case ChargeStatus.DISCONNECTED:
+          return false;
+        default:
+          throw new Error(ErrorMsg.CONNECTION_STATUS_UNAVAILABLE);
+      }
     });
   }
 
