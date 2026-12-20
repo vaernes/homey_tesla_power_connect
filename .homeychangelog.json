@@ -224,5 +224,8 @@
   },
   "5.3.0": {
     "en": "Updated icons created by Ivo Derksen (Athom)."
+  },
+  "5.4.0": {
+    "en": "Improved connection recovery, IP address discovery, and diagnostics "
   }
 }
