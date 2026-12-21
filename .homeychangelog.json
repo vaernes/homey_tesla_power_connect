@@ -233,5 +233,8 @@
   },
   "5.4.2": {
     "en": "Fixed the “Is connected” flow condition when the vehicle is charging or has finished charging"
+  },
+  "5.4.3": {
+    "en": "Update Homey SDK type definitions"
   }
 }
