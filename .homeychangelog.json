@@ -236,5 +236,8 @@
   },
   "5.4.3": {
     "en": "Update Homey SDK type definitions"
+  },
+  "5.4.4": {
+    "en": "Update Homey SDK type definitions"
   }
 }
