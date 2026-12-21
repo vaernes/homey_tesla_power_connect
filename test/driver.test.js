@@ -9,7 +9,7 @@ Module._load = function load(request, ...args) {
 const TWCDriver = require('../drivers/twc/driver');
 Module._load = originalLoad;
 
-const { Capability, ChargeStatus, ErrorMsg, Flow } = require('../lib/constants');
+const { Capability, ChargeStatus, ErrorMsg, Flow, Pairing } = require('../lib/constants');
 
 function connectedCondition() {
   const listeners = new Map();
@@ -59,4 +59,15 @@ test('connection condition rejects unknown or unavailable readings', async () =>
       { message: ErrorMsg.CONNECTION_STATUS_UNAVAILABLE },
     );
   }
+});
+
+test('missing discovery strategy is reported during initialization and pairing', async () => {
+  const driver = new TWCDriver();
+  driver.log = () => {};
+  driver.getDiscoveryStrategy = () => undefined;
+  await assert.rejects(driver.onInit(), { message: ErrorMsg.DISCOVERY_UNAVAILABLE });
+
+  const handlers = new Map();
+  await driver.onPair({ setHandler(name, handler) { handlers.set(name, handler); } });
+  await assert.rejects(handlers.get(Pairing.LIST_DEVICES)(), { message: ErrorMsg.DISCOVERY_UNAVAILABLE });
 });

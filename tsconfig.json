@@ -2,7 +2,11 @@
   "extends": "@tsconfig/node24/tsconfig.json",
   "compilerOptions": {
     "allowJs": true,
-    "types": ["node", "homey"],
+    "types": ["node"],
+    "paths": {
+      "homey": ["./node_modules/homey-apps-sdk-v3-types"],
+      "homey/*": ["./node_modules/homey-apps-sdk-v3-types/*"]
+    },
     "outDir": ".homeybuild/"
   }
 }

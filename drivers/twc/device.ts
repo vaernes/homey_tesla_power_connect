@@ -6,7 +6,7 @@ import { EVSEState, getEVSEStateString } from '../../lib/evsestate';
 import { calculatePower, PowerCalculationMode } from '../../lib/power';
 import {
   Capability, Settings, Debug, BooleanState, Flow,
-  Unit, ChargeStatus, PollStatus, Log,
+  Unit, ChargeStatus, PollStatus, Log, ErrorMsg,
 } from '../../lib/constants';
 
 export enum HomeyEVChargerChargingState {
@@ -286,7 +286,9 @@ export class TWCDevice extends Homey.Device {
   private async reconcileDiscoveryAddress(): Promise<void> {
     this.log(Log.IP_RECONCILE);
     try {
-      const discoveryResults = this.driver.getDiscoveryStrategy().getDiscoveryResults();
+      const discoveryStrategy = this.driver.getDiscoveryStrategy();
+      if (!discoveryStrategy) throw new Error(ErrorMsg.DISCOVERY_UNAVAILABLE);
+      const discoveryResults = discoveryStrategy.getDiscoveryResults();
       const results = Array.isArray(discoveryResults)
         ? discoveryResults
         : Object.values(discoveryResults);

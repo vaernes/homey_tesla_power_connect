@@ -162,6 +162,7 @@ export enum DriverLog {
 
 export enum ErrorMsg {
     CONNECTION_STATUS_UNAVAILABLE = 'Vehicle connection status is unavailable.',
+    DISCOVERY_UNAVAILABLE = 'Discovery strategy is unavailable.',
     PROBE_FAILED = 'Failed to probe discovered device at ',
     MANUAL_NO_SERIAL = 'Manual probe failed: Device at ',
     MANUAL_GENERIC = 'Device found but did not return a valid serial number.',

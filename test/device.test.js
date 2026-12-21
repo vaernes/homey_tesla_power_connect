@@ -10,6 +10,7 @@ const TWCDevice = require('../drivers/twc/device');
 Module._load = originalLoad;
 
 const { TWCVersion } = require('../lib/version');
+const { ErrorMsg, Log } = require('../lib/constants');
 
 function makeDevice() {
   const device = new TWCDevice();
@@ -139,6 +140,17 @@ test('startup discovery accepts only the matching serial and persists its IP', a
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+test('startup discovery logs a missing discovery strategy', async () => {
+  const { device } = makeDevice();
+  const errors = [];
+  device.driver = { getDiscoveryStrategy: () => undefined };
+  device.error = (...args) => errors.push(args);
+
+  await device.reconcileDiscoveryAddress();
+  assert.equal(errors.length, 1);
+  assert.equal(errors[0][0], `${Log.IP_RECONCILE_FAILED}${ErrorMsg.DISCOVERY_UNAVAILABLE}`);
 });
 
 test('deleting a device during a poll prevents updates and rescheduling', async () => {

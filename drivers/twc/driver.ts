@@ -13,6 +13,7 @@ export class TWCDriver extends Homey.Driver {
 
     // Check for already discovered devices immediately on startup
     const strategy = this.getDiscoveryStrategy();
+    if (!strategy) throw new Error(ErrorMsg.DISCOVERY_UNAVAILABLE);
     const results = strategy.getDiscoveryResults();
     this.log('onInit: Current Discovery Results:', JSON.stringify(results, null, 2));
 
@@ -60,6 +61,7 @@ export class TWCDriver extends Homey.Driver {
 
       // 1. Handle discovery results
       const discoveryStrategy = this.getDiscoveryStrategy();
+      if (!discoveryStrategy) throw new Error(ErrorMsg.DISCOVERY_UNAVAILABLE);
       let discoveryResults = discoveryStrategy.getDiscoveryResults();
       this.log(`${DriverLog.DISCOVERY_INIT_COUNT}${Object.keys(discoveryResults).length}`);
 

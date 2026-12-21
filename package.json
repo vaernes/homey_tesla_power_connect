@@ -11,8 +11,8 @@
   },
   "devDependencies": {
     "@tsconfig/node24": "^24.0.5",
-    "@types/homey": "npm:homey-apps-sdk-v3-types@^0.3.12",
     "@types/node": "^26.4.1",
+    "homey-apps-sdk-v3-types": "^1.8.4",
     "typescript": "^7.0.2"
   },
   "repository": {
