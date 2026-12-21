@@ -10,7 +10,7 @@ const TWCDevice = require('../drivers/twc/device');
 Module._load = originalLoad;
 
 const { TWCVersion } = require('../lib/version');
-const { ErrorMsg, Log } = require('../lib/constants');
+const { ErrorMsg, Log, Settings } = require('../lib/constants');
 
 function makeDevice() {
   const device = new TWCDevice();
@@ -53,6 +53,36 @@ test('a failed version request is attempted once and the next poll can recover',
     assert.equal(versionCalls, 2);
     assert.equal(telemetryCalls, 3);
     assert.deepEqual(events, ['unavailable: version failed', 'available']);
+  } finally {
+    device.cleanupPolling();
+  }
+});
+
+test('stores IEEE 1547 CRC metadata in device settings', async () => {
+  const { device } = makeDevice();
+  const appliedSettings = [];
+  device.setSettings = async (settings) => { appliedSettings.push(settings); };
+  device.api = {
+    address: '192.0.2.1',
+    async getVersion() {
+      return new TWCVersion({
+        serial_number: 'serial-1',
+        IEEE1547VfTripsCrc: 'BB5EABC5',
+        IEEE1547RideThruMomentaryCessationCrc: '753C17D3',
+        IEEE1547CombinedComplianceCrc: '81DD267F',
+      });
+    },
+    getLastError() { return null; },
+    async getWifiStatus() { return null; },
+    async getLifetime() { return null; },
+    async getVitals() { return null; },
+  };
+
+  try {
+    await device.getChargerState();
+    assert.equal(appliedSettings[0][Settings.IEEE1547_VF_TRIPS_CRC], 'BB5EABC5');
+    assert.equal(appliedSettings[0][Settings.IEEE1547_RIDE_THRU_MOMENTARY_CESSATION_CRC], '753C17D3');
+    assert.equal(appliedSettings[0][Settings.IEEE1547_COMBINED_COMPLIANCE_CRC], '81DD267F');
   } finally {
     device.cleanupPolling();
   }

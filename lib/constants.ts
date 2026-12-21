@@ -23,6 +23,8 @@ export enum Capability {
     MEASURE_TWC_VOLTAGE_GRID = 'measure_twc_voltage.grid',
     MEASURE_FREQUENCY_GRID = 'measure_frequency.grid',
     MEASURE_TWC_VOLTAGE_RELAY_COIL_V = 'measure_twc_voltage.relay_coil_v',
+    MEASURE_TWC_VOLTAGE_RELAY_K1_V = 'measure_twc_voltage.relay_k1_v',
+    MEASURE_TWC_VOLTAGE_RELAY_K2_V = 'measure_twc_voltage.relay_k2_v',
     MEASURE_TWC_VOLTAGE_PROX_V = 'measure_twc_voltage.prox_v',
     MEASURE_TWC_VOLTAGE_PILOT_HIGH_V = 'measure_twc_voltage.pilot_high_v',
     MEASURE_TWC_VOLTAGE_PILOT_LOW_V = 'measure_twc_voltage.pilot_low_v',
@@ -38,6 +40,9 @@ export enum Settings {
     POWER_CALCULATION_MODE = 'power_calculation_mode',
     IP = 'ip',
     SERIAL_NUMBER = 'serial_number',
+    IEEE1547_VF_TRIPS_CRC = 'ieee1547_vf_trips_crc',
+    IEEE1547_RIDE_THRU_MOMENTARY_CESSATION_CRC = 'ieee1547_ride_thru_momentary_cessation_crc',
+    IEEE1547_COMBINED_COMPLIANCE_CRC = 'ieee1547_combined_compliance_crc',
 }
 
 export enum Debug {

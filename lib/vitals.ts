@@ -15,6 +15,8 @@ interface VitalsData {
   voltageB_v?: number;
   voltageC_v?: number;
   relay_coil_v?: number;
+  relay_k1_v?: number;
+  relay_k2_v?: number;
   pcba_temp_c?: number;
   handle_temp_c?: number;
   mcu_temp_c?: number;
@@ -121,7 +123,15 @@ export class TWCVitals {
   }
 
   public getRelayCoilV(): number {
-    return this.data.relay_coil_v || 0;
+    return this.data.relay_k1_v ?? this.data.relay_coil_v ?? 0;
+  }
+
+  public getRelayK1V(): number {
+    return this.data.relay_k1_v ?? 0;
+  }
+
+  public getRelayK2V(): number {
+    return this.data.relay_k2_v ?? 0;
   }
 
   public getPcbaTempC(): number {

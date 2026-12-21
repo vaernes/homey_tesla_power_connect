@@ -314,6 +314,8 @@
         "measure_twc_voltage.grid",
         "measure_frequency.grid",
         "measure_twc_voltage.relay_coil_v",
+        "measure_twc_voltage.relay_k1_v",
+        "measure_twc_voltage.relay_k2_v",
         "measure_twc_voltage.prox_v",
         "measure_twc_voltage.pilot_high_v",
         "measure_twc_voltage.pilot_low_v",
@@ -358,6 +360,70 @@
             "pl": "Napięcie na cewce przekaźnika. Wskazuje, czy stycznik jest zasilony.",
             "ko": "릴레이 코일의 전압. 접촉기 릴레이가 통전되었는지 나타냅니다.",
             "ar": "الجهد عبر ملف المرحّل. يُشير إلى ما إذا كان مرحّل المُلامِس مُمَدًّا بالطاقة."
+          }
+        },
+        "measure_twc_voltage.relay_k1_v": {
+          "title": {
+            "en": "Relay K1 Voltage",
+            "nl": "Relay K1-spanning",
+            "de": "Relais-K1-Spannung",
+            "fr": "Tension du relais K1",
+            "it": "Tensione relè K1",
+            "sv": "Relä K1-spänning",
+            "no": "Relé K1-spenning",
+            "es": "Voltaje del relé K1",
+            "da": "Relæ K1-spænding",
+            "ru": "Напряжение реле K1",
+            "pl": "Napięcie przekaźnika K1",
+            "ko": "릴레이 K1 전압",
+            "ar": "جهد المرحّل K1"
+          },
+          "desc": {
+            "en": "Voltage reported for relay K1.",
+            "nl": "Gemeten spanning voor relais K1.",
+            "de": "Gemessene Spannung für Relais K1.",
+            "fr": "Tension mesurée pour le relais K1.",
+            "it": "Tensione misurata per il relè K1.",
+            "sv": "Uppmätt spänning för relä K1.",
+            "no": "Målt spenning for relé K1.",
+            "es": "Tensión medida del relé K1.",
+            "da": "Målt spænding for relæ K1.",
+            "ru": "Измеренное напряжение реле K1.",
+            "pl": "Zmierzona wartość napięcia przekaźnika K1.",
+            "ko": "릴레이 K1에서 측정된 전압입니다.",
+            "ar": "الجهد المقاس للمرحّل K1."
+          }
+        },
+        "measure_twc_voltage.relay_k2_v": {
+          "title": {
+            "en": "Relay K2 Voltage",
+            "nl": "Relay K2-spanning",
+            "de": "Relais-K2-Spannung",
+            "fr": "Tension du relais K2",
+            "it": "Tensione relè K2",
+            "sv": "Relä K2-spänning",
+            "no": "Relé K2-spenning",
+            "es": "Voltaje del relé K2",
+            "da": "Relæ K2-spænding",
+            "ru": "Напряжение реле K2",
+            "pl": "Napięcie przekaźnika K2",
+            "ko": "릴레이 K2 전압",
+            "ar": "جهد المرحّل K2"
+          },
+          "desc": {
+            "en": "Voltage reported for relay K2.",
+            "nl": "Gemeten spanning voor relais K2.",
+            "de": "Gemessene Spannung für Relais K2.",
+            "fr": "Tension mesurée pour le relais K2.",
+            "it": "Tensione misurata per il relè K2.",
+            "sv": "Uppmätt spänning för relä K2.",
+            "no": "Målt spenning for relé K2.",
+            "es": "Tensión medida del relé K2.",
+            "da": "Målt spænding for relæ K2.",
+            "ru": "Измеренное напряжение реле K2.",
+            "pl": "Zmierzona wartość napięcia przekaźnika K2.",
+            "ko": "릴레이 K2에서 측정된 전압입니다.",
+            "ar": "الجهد المقاس للمرحّل K2."
           }
         },
         "measure_twc_voltage.prox_v": {
@@ -2118,6 +2184,66 @@
                 "pl": "Numer seryjny",
                 "ko": "일련 번호",
                 "ar": "الرقم التسلسلي"
+              }
+            },
+            {
+              "id": "ieee1547_vf_trips_crc",
+              "type": "label",
+              "value": "Waiting for data",
+              "label": {
+                "en": "IEEE 1547 VF Trips CRC",
+                "nl": "IEEE 1547 V/F-trip-CRC",
+                "de": "IEEE-1547-V/F-Auslösungs-CRC",
+                "fr": "CRC des déclenchements V/F IEEE 1547",
+                "it": "CRC degli interventi V/F IEEE 1547",
+                "sv": "IEEE 1547 V/F-utlösnings-CRC",
+                "no": "IEEE 1547 V/F-utløser-CRC",
+                "es": "CRC de disparos V/F IEEE 1547",
+                "da": "IEEE 1547 V/F-udløsnings-CRC",
+                "ru": "CRC порогов V/F IEEE 1547",
+                "pl": "CRC wyzwoleń V/F IEEE 1547",
+                "ko": "IEEE 1547 V/F 트립 CRC",
+                "ar": "CRC رحلات الجهد/التردد IEEE 1547"
+              }
+            },
+            {
+              "id": "ieee1547_ride_thru_momentary_cessation_crc",
+              "type": "label",
+              "value": "Waiting for data",
+              "label": {
+                "en": "IEEE 1547 Ride-Through Momentary Cessation CRC",
+                "nl": "IEEE 1547 ride-through korte onderbreking CRC",
+                "de": "IEEE 1547 Ride-Through-Momentanunterbrechung-CRC",
+                "fr": "CRC de cessation momentanée Ride-Through IEEE 1547",
+                "it": "CRC della cessazione momentanea Ride-Through IEEE 1547",
+                "sv": "IEEE 1547 ride-through tillfälligt avbrott CRC",
+                "no": "IEEE 1547 ride-through kortvarig avbrytelse CRC",
+                "es": "CRC de cese momentáneo Ride-Through IEEE 1547",
+                "da": "IEEE 1547 ride-through kortvarig afbrydelse CRC",
+                "ru": "CRC кратковременного прекращения IEEE 1547 Ride-Through",
+                "pl": "CRC chwilowego wstrzymania Ride-Through IEEE 1547",
+                "ko": "IEEE 1547 Ride-Through 순간 중단 CRC",
+                "ar": "CRC التوقف اللحظي Ride-Through IEEE 1547"
+              }
+            },
+            {
+              "id": "ieee1547_combined_compliance_crc",
+              "type": "label",
+              "value": "Waiting for data",
+              "label": {
+                "en": "IEEE 1547 Combined Compliance CRC",
+                "nl": "IEEE 1547 gecombineerde conformiteits-CRC",
+                "de": "IEEE 1547 kombinierte Konformitäts-CRC",
+                "fr": "CRC de conformité combinée IEEE 1547",
+                "it": "CRC di conformità combinata IEEE 1547",
+                "sv": "IEEE 1547 kombinerad efterlevnads-CRC",
+                "no": "IEEE 1547 kombinert samsvars-CRC",
+                "es": "CRC de cumplimiento combinado IEEE 1547",
+                "da": "IEEE 1547 kombineret overensstemmelses-CRC",
+                "ru": "CRC совокупного соответствия IEEE 1547",
+                "pl": "CRC łącznej zgodności IEEE 1547",
+                "ko": "IEEE 1547 통합 준수 CRC",
+                "ar": "CRC الامتثال المجمّع IEEE 1547"
               }
             }
           ]

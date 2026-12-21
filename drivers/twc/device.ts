@@ -42,6 +42,8 @@ const MAPPINGS: CapabilityMapping[] = [
   { capability: Capability.MEASURE_TWC_VOLTAGE_GRID, valueGetter: (v, d) => v.getGridV() + d.getVoltageAdjustment() },
   { capability: Capability.MEASURE_FREQUENCY_GRID, valueGetter: (v) => v.getGridHz() },
   { capability: Capability.MEASURE_TWC_VOLTAGE_RELAY_COIL_V, valueGetter: (v) => v.getRelayCoilV() },
+  { capability: Capability.MEASURE_TWC_VOLTAGE_RELAY_K1_V, valueGetter: (v) => v.getRelayK1V() },
+  { capability: Capability.MEASURE_TWC_VOLTAGE_RELAY_K2_V, valueGetter: (v) => v.getRelayK2V() },
   { capability: Capability.MEASURE_TWC_VOLTAGE_PROX_V, valueGetter: (v) => v.getProxV() },
   { capability: Capability.MEASURE_TWC_VOLTAGE_PILOT_HIGH_V, valueGetter: (v) => v.getPilotHighV() },
   { capability: Capability.MEASURE_TWC_VOLTAGE_PILOT_LOW_V, valueGetter: (v) => v.getPilotLowV() },
@@ -131,6 +133,8 @@ export class TWCDevice extends Homey.Device {
       Capability.MEASURE_TWC_VOLTAGE_GRID,
       Capability.MEASURE_FREQUENCY_GRID,
       Capability.MEASURE_TWC_VOLTAGE_RELAY_COIL_V,
+      Capability.MEASURE_TWC_VOLTAGE_RELAY_K1_V,
+      Capability.MEASURE_TWC_VOLTAGE_RELAY_K2_V,
       Capability.MEASURE_TWC_VOLTAGE_PROX_V,
       Capability.MEASURE_TWC_VOLTAGE_PILOT_HIGH_V,
       Capability.MEASURE_TWC_VOLTAGE_PILOT_LOW_V,
@@ -474,6 +478,9 @@ export class TWCDevice extends Homey.Device {
             part_number: ver.getPartNumber(),
             serial_number: ver.getSerialNumber(),
             web_service: ver.getWebService(),
+            [Settings.IEEE1547_VF_TRIPS_CRC]: ver.getIEEE1547VfTripsCrc(),
+            [Settings.IEEE1547_RIDE_THRU_MOMENTARY_CESSATION_CRC]: ver.getIEEE1547RideThruMomentaryCessationCrc(),
+            [Settings.IEEE1547_COMBINED_COMPLIANCE_CRC]: ver.getIEEE1547CombinedComplianceCrc(),
           });
         }
       } catch (e: any) {

@@ -906,6 +906,66 @@
                     "ko": "일련 번호",
                     "ar": "الرقم التسلسلي"
                 }
+            },
+            {
+                "id": "ieee1547_vf_trips_crc",
+                "type": "label",
+                "value": "Waiting for data",
+                "label": {
+                    "en": "IEEE 1547 VF Trips CRC",
+                    "nl": "IEEE 1547 V/F-trip-CRC",
+                    "de": "IEEE-1547-V/F-Auslösungs-CRC",
+                    "fr": "CRC des déclenchements V/F IEEE 1547",
+                    "it": "CRC degli interventi V/F IEEE 1547",
+                    "sv": "IEEE 1547 V/F-utlösnings-CRC",
+                    "no": "IEEE 1547 V/F-utløser-CRC",
+                    "es": "CRC de disparos V/F IEEE 1547",
+                    "da": "IEEE 1547 V/F-udløsnings-CRC",
+                    "ru": "CRC порогов V/F IEEE 1547",
+                    "pl": "CRC wyzwoleń V/F IEEE 1547",
+                    "ko": "IEEE 1547 V/F 트립 CRC",
+                    "ar": "CRC رحلات الجهد/التردد IEEE 1547"
+                }
+            },
+            {
+                "id": "ieee1547_ride_thru_momentary_cessation_crc",
+                "type": "label",
+                "value": "Waiting for data",
+                "label": {
+                    "en": "IEEE 1547 Ride-Through Momentary Cessation CRC",
+                    "nl": "IEEE 1547 ride-through korte onderbreking CRC",
+                    "de": "IEEE 1547 Ride-Through-Momentanunterbrechung-CRC",
+                    "fr": "CRC de cessation momentanée Ride-Through IEEE 1547",
+                    "it": "CRC della cessazione momentanea Ride-Through IEEE 1547",
+                    "sv": "IEEE 1547 ride-through tillfälligt avbrott CRC",
+                    "no": "IEEE 1547 ride-through kortvarig avbrytelse CRC",
+                    "es": "CRC de cese momentáneo Ride-Through IEEE 1547",
+                    "da": "IEEE 1547 ride-through kortvarig afbrydelse CRC",
+                    "ru": "CRC кратковременного прекращения IEEE 1547 Ride-Through",
+                    "pl": "CRC chwilowego wstrzymania Ride-Through IEEE 1547",
+                    "ko": "IEEE 1547 Ride-Through 순간 중단 CRC",
+                    "ar": "CRC التوقف اللحظي Ride-Through IEEE 1547"
+                }
+            },
+            {
+                "id": "ieee1547_combined_compliance_crc",
+                "type": "label",
+                "value": "Waiting for data",
+                "label": {
+                    "en": "IEEE 1547 Combined Compliance CRC",
+                    "nl": "IEEE 1547 gecombineerde conformiteits-CRC",
+                    "de": "IEEE 1547 kombinierte Konformitäts-CRC",
+                    "fr": "CRC de conformité combinée IEEE 1547",
+                    "it": "CRC di conformità combinata IEEE 1547",
+                    "sv": "IEEE 1547 kombinerad efterlevnads-CRC",
+                    "no": "IEEE 1547 kombinert samsvars-CRC",
+                    "es": "CRC de cumplimiento combinado IEEE 1547",
+                    "da": "IEEE 1547 kombineret overensstemmelses-CRC",
+                    "ru": "CRC совокупного соответствия IEEE 1547",
+                    "pl": "CRC łącznej zgodności IEEE 1547",
+                    "ko": "IEEE 1547 통합 준수 CRC",
+                    "ar": "CRC الامتثال المجمّع IEEE 1547"
+                }
             }
         ]
     },

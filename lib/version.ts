@@ -4,6 +4,9 @@ interface VersionData {
   part_number?: string;
   serial_number?: string;
   web_service?: string;
+  IEEE1547VfTripsCrc?: string;
+  IEEE1547RideThruMomentaryCessationCrc?: string;
+  IEEE1547CombinedComplianceCrc?: string;
 }
 
 export class TWCVersion {
@@ -31,5 +34,17 @@ export class TWCVersion {
 
   public getWebService(): string {
     return (this.data.web_service || '').toString();
+  }
+
+  public getIEEE1547VfTripsCrc(): string {
+    return (this.data.IEEE1547VfTripsCrc || '').toString();
+  }
+
+  public getIEEE1547RideThruMomentaryCessationCrc(): string {
+    return (this.data.IEEE1547RideThruMomentaryCessationCrc || '').toString();
+  }
+
+  public getIEEE1547CombinedComplianceCrc(): string {
+    return (this.data.IEEE1547CombinedComplianceCrc || '').toString();
   }
 }
