@@ -10,10 +10,10 @@
     "build": "tsc"
   },
   "devDependencies": {
-    "@tsconfig/node24": "^24.0.5",
+    "@tsconfig/node24": "^24.0.6",
     "@types/homey": "npm:homey-apps-sdk-v3-types@^1.8.4",
-    "@types/node": "^26.4.1",
-    "typescript": "^7.0.2"
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
   },
   "repository": {
     "type": "git",
