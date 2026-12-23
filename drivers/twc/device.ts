@@ -6,7 +6,7 @@ import { EVSEState, getEVSEStateString } from '../../lib/evsestate';
 import { calculatePower, PowerCalculationMode } from '../../lib/power';
 import {
   Capability, Settings, Debug, BooleanState, Flow,
-  Unit, ChargeStatus, PollStatus, Log, ErrorMsg,
+  Unit, ChargeStatus, PollStatus, Log, ErrorMsg, UNAVAILABLE_FAILURE_THRESHOLD,
 } from '../../lib/constants';
 
 export enum HomeyEVChargerChargingState {
@@ -442,6 +442,17 @@ export class TWCDevice extends Homey.Device {
     return { state, status, power };
   }
 
+  private pollFailureContext(startedAt: number): string {
+    const settings = this.getSettings();
+    return Log.POLL_CONTEXT
+      .replace('%INTERVAL%', String(settings.polling_interval || 60))
+      .replace('%DURATION%', String(Date.now() - startedAt))
+      .replace('%CONSECUTIVE%', String(this.consecutiveFailures))
+      .replace('%LAST%', this.lastSuccessfulPoll || 'never')
+      .replace('%RSSI%', String(settings.wifi_rssi ?? 'n/a'))
+      .replace('%SIGNAL%', String(settings.wifi_signal_strength ?? 'n/a'));
+  }
+
   async getChargerState() {
     const api = this.api;
     if (!api) return;
@@ -453,6 +464,7 @@ export class TWCDevice extends Homey.Device {
     this.polling = true;
     this.pollRequested = false;
     this.totalPollCount++;
+    const pollStartedAt = Date.now();
     let success = false;
     let identityVerified = false;
     let errorMsg = 'Unknown error';
@@ -655,9 +667,11 @@ export class TWCDevice extends Homey.Device {
       // --- Availability handling ---
       if (success) {
         await this.setAvailable().catch(this.error);
-      } else {
-        this.error(`${Log.POLL_FAILED}${errorMsg}. Marking device unavailable.`);
+      } else if (this.consecutiveFailures >= UNAVAILABLE_FAILURE_THRESHOLD) {
+        this.error(`${Log.POLL_FAILED}${errorMsg}${this.pollFailureContext(pollStartedAt)}. Marking device unavailable.`);
         await this.setUnavailable(errorMsg).catch(this.error);
+      } else {
+        this.error(`${Log.POLL_FAILED_RETRY}${errorMsg}${this.pollFailureContext(pollStartedAt)}`);
       }
 
     } catch (e: any) {
