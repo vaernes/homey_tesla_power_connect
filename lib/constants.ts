@@ -103,6 +103,8 @@ export enum ChargeStatus {
     UNKNOWN = 'Unknown',
 }
 
+export const UNAVAILABLE_FAILURE_THRESHOLD = 3;
+
 export enum PollStatus {
     OK = 'OK',
     FAILING = 'FAILING',
@@ -130,6 +132,8 @@ export enum Log {
     ERR_SET_CAPABILITY = 'Failed to set ',
     ERR_APPLY_SETTINGS = 'Error applying batched settings',
     POLL_FAILED = 'Poll cycle failed: ',
+    POLL_CONTEXT = ' [interval=%INTERVAL%s, duration=%DURATION%ms, consecutive=%CONSECUTIVE%, lastSuccess=%LAST%, wifiRssi=%RSSI%, signal=%SIGNAL%]',
+    POLL_FAILED_RETRY = 'Poll cycle failed (keeping device available until threshold): ',
     UNEXPECTED_ERROR = 'Unexpected error in poll cycle:',
     IDENTITY_VERIFIED = 'Device identity verified (Serial: ',
     IDENTITY_FAILED = 'Identity verification failed (will retry next cycle)',
